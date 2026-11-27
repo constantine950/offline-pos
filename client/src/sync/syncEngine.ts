@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { db } from "../db/dexie";
+import { useAuth } from "../features/auth/authStore";
 import { backfillOnce } from "./outbox";
 import { pushOutbox } from "./push";
 import { pullChanges } from "./pull";
@@ -20,6 +21,7 @@ let running = false;
 
 export async function syncNow() {
   if (running) return;
+  if (!useAuth.getState().token) return; // logged out: nothing to sync with
   running = true;
   useSyncState.setState({ syncing: true });
   try {

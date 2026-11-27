@@ -1,7 +1,11 @@
 import { Router } from "express";
 import { z } from "zod";
 import { pool } from "../db/client";
-import { applyBatch, syncBatchSchema } from "../services/syncService";
+import {
+  applyBatch,
+  syncBatchSchema,
+  type ItemResult,
+} from "../services/syncService";
 
 export const syncRoutes = Router();
 
@@ -9,7 +13,29 @@ export const syncRoutes = Router();
 syncRoutes.post("/sync", async (req, res, next) => {
   try {
     const body = syncBatchSchema.parse(req.body);
-    const results = await applyBatch(body.items);
+    const isOwner = req.user!.role === "owner";
+
+    // Cashiers can ring up sales (the sale and its stock deduction). Nothing else.
+    const allowed = body.items.filter(
+      (i) =>
+        isOwner ||
+        i.entity === "sale" ||
+        (i.entity === "stockMovement" &&
+          (i.payload as { reason?: string } | null)?.reason === "sale"),
+    );
+    const applied = await applyBatch(allowed);
+
+    // Report back in the original order, including the ones we refused.
+    const byId = new Map<string, ItemResult>(applied.map((r) => [r.id, r]));
+    const results: ItemResult[] = body.items.map(
+      (i) =>
+        byId.get(i.id) ?? {
+          id: i.id,
+          status: "rejected",
+          error: "Not allowed for your role",
+        },
+    );
+
     res.json({ results });
   } catch (e) {
     next(e);

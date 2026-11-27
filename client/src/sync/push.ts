@@ -41,8 +41,15 @@ export async function pushOutbox(): Promise<number> {
       results = res.results;
     } catch (e) {
       // A 4xx means the batch itself is malformed: count it so we don't retry forever.
-      // Network errors and 5xx are not the items' fault, so leave them untouched.
-      if (e instanceof ApiError && e.status >= 400 && e.status < 500) {
+      // Network errors, 5xx and auth problems (401/403) aren't the items' fault,
+      // so leave them untouched. They go through once the person logs in again.
+      if (
+        e instanceof ApiError &&
+        e.status >= 400 &&
+        e.status < 500 &&
+        e.status !== 401 &&
+        e.status !== 403
+      ) {
         await db.transaction("rw", db.outbox, async () => {
           for (const item of batch) {
             await db.outbox.update(item.seq!, {

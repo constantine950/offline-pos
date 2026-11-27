@@ -1,3 +1,5 @@
+import { useAuth } from "../features/auth/authStore";
+
 const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
 export class ApiError extends Error {
@@ -13,11 +15,26 @@ async function request<T>(
   init: RequestInit,
   timeoutMs: number,
 ): Promise<T> {
+  const token = useAuth.getState().token;
+
   const res = await fetch(`${BASE}${path}`, {
     ...init,
+    headers: {
+      ...(init.headers as Record<string, string> | undefined),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     signal: AbortSignal.timeout(timeoutMs),
   });
-  if (!res.ok) throw new ApiError(res.status, `Server responded ${res.status}`);
+
+  if (!res.ok) {
+    // Token expired, or this account was disabled: back to the login screen.
+    if (res.status === 401 && token) useAuth.getState().logout();
+    const data = await res.json().catch(() => null);
+    throw new ApiError(
+      res.status,
+      data?.error ?? `Server responded ${res.status}`,
+    );
+  }
   return res.json() as Promise<T>;
 }
 

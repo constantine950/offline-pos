@@ -14,7 +14,11 @@ type PulledMovement = Omit<StockMovement, "saleId"> & {
   saleId: string | null;
   seq: number;
 };
-type PulledSale = Sale & { serverSeq: number };
+type PulledSale = Omit<Sale, "cashierId" | "cashierName"> & {
+  cashierId: string | null;
+  cashierName: string | null;
+  serverSeq: number;
+};
 
 async function getCursor(key: string): Promise<number> {
   return ((await db.meta.get(key))?.value as number | undefined) ?? 0;
@@ -98,6 +102,8 @@ export async function pullChanges(): Promise<number> {
             paymentMethod: s.paymentMethod,
             createdAt: s.createdAt,
             deviceId: s.deviceId,
+            cashierId: s.cashierId ?? undefined,
+            cashierName: s.cashierName ?? undefined,
           });
         });
         if (freshSales.length) {

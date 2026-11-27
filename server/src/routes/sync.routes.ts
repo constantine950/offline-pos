@@ -84,6 +84,7 @@ syncRoutes.get("/pull", async (req, res, next) => {
               total_kobo AS "totalKobo", payment_method AS "paymentMethod",
               created_at::double precision AS "createdAt",
               device_id AS "deviceId",
+              cashier_id AS "cashierId", cashier_name AS "cashierName",
               server_seq::double precision AS "serverSeq"
          FROM sales
         WHERE server_seq > $1

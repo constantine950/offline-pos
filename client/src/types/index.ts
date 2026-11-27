@@ -36,6 +36,9 @@ export interface Sale {
   paymentMethod: PaymentMethod;
   createdAt: number;
   deviceId: string;
+  // Who rang it up. Missing on sales made before this existed.
+  cashierId?: string;
+  cashierName?: string;
 }
 
 export interface OutboxItem {

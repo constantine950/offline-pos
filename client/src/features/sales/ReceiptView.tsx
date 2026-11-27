@@ -11,6 +11,7 @@ function receiptText(sale: Sale): string {
   return [
     `Receipt ${sale.receiptNo}`,
     dateFmt.format(sale.createdAt),
+    ...(sale.cashierName ? [`Served by: ${sale.cashierName}`] : []),
     "",
     ...sale.items.map(
       (i) => `${i.qty} x ${i.name} - ${formatNaira(i.unitPriceKobo * i.qty)}`,
@@ -38,11 +39,14 @@ export function ReceiptView({
           <div className="text-center text-xs text-neutral-500">
             {dateFmt.format(sale.createdAt)}
           </div>
-          <div className="mb-3 text-center text-xs">
-            Receipt {sale.receiptNo}
-          </div>
+          <div className="text-center text-xs">Receipt {sale.receiptNo}</div>
+          {sale.cashierName && (
+            <div className="text-center text-xs">
+              Served by {sale.cashierName}
+            </div>
+          )}
 
-          <div className="border-y border-dashed py-2">
+          <div className="mt-3 border-y border-dashed py-2">
             {sale.items.map((i, idx) => (
               <div key={idx} className="flex justify-between gap-2 py-0.5">
                 <span>

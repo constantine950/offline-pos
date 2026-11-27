@@ -74,3 +74,6 @@ CREATE TABLE IF NOT EXISTS users (
   active         boolean NOT NULL DEFAULT true,
   created_at     timestamptz NOT NULL DEFAULT now()
 );
+
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS cashier_id uuid;
+ALTER TABLE sales ADD COLUMN IF NOT EXISTS cashier_name text;

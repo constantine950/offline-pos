@@ -1,5 +1,6 @@
 import { db } from "../../db/dexie";
 import { getDeviceId, newId, nextReceiptNo } from "../../lib/id";
+import { useAuth } from "../auth/authStore";
 import { getStock } from "../inventory/inventoryService";
 import type { CartLine, PaymentMethod, Sale, StockMovement } from "../../types";
 
@@ -8,6 +9,10 @@ export async function completeSale(
   paymentMethod: PaymentMethod,
 ): Promise<Sale> {
   if (lines.length === 0) throw new Error("Cart is empty");
+
+  // Who is logged in right now. Saved on the sale itself, so it's still
+  // correct if this sale syncs later while someone else is logged in.
+  const cashier = useAuth.getState().user;
 
   return db.transaction(
     "rw",
@@ -38,6 +43,8 @@ export async function completeSale(
         paymentMethod,
         createdAt: now,
         deviceId,
+        cashierId: cashier?.id,
+        cashierName: cashier?.name,
       };
 
       // 2. Write sale + outbox entry

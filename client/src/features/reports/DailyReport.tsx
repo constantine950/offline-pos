@@ -21,6 +21,7 @@ export function DailyReport() {
       <div className="text-sm text-neutral-500">
         {s.count} {s.count === 1 ? "sale" : "sales"}
       </div>
+
       <div className="mt-3 grid grid-cols-3 gap-2 border-t pt-3 text-sm">
         {(Object.keys(s.byMethod) as PaymentMethod[]).map((m) => (
           <div key={m}>
@@ -29,6 +30,23 @@ export function DailyReport() {
           </div>
         ))}
       </div>
+
+      {s.byCashier.length > 0 && (
+        <div className="mt-3 space-y-1 border-t pt-3 text-sm">
+          <div className="text-xs text-neutral-500">By cashier</div>
+          {s.byCashier.map((c) => (
+            <div key={c.name} className="flex justify-between">
+              <span>
+                {c.name}{" "}
+                <span className="text-xs text-neutral-400">
+                  ({c.count} {c.count === 1 ? "sale" : "sales"})
+                </span>
+              </span>
+              <span className="font-medium">{formatNaira(c.totalKobo)}</span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

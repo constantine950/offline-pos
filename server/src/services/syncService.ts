@@ -46,6 +46,9 @@ export const salePayload = z.object({
   paymentMethod: z.enum(["cash", "transfer", "pos"]),
   createdAt: timestamp,
   deviceId: uuid,
+  // Optional: sales made before this feature don't have them.
+  cashierId: uuid.optional(),
+  cashierName: z.string().max(100).optional(),
 });
 
 export const outboxItemSchema = z.object({
@@ -125,8 +128,10 @@ async function applyItem(
     case "sale": {
       const s = salePayload.parse(item.payload);
       const r = await client.query(
-        `INSERT INTO sales (id, receipt_no, items, total_kobo, payment_method, created_at, device_id)
-         VALUES ($1,$2,$3,$4,$5,$6,$7)
+        `INSERT INTO sales
+           (id, receipt_no, items, total_kobo, payment_method, created_at, device_id,
+            cashier_id, cashier_name)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
          ON CONFLICT (id) DO NOTHING`,
         [
           s.id,
@@ -136,6 +141,8 @@ async function applyItem(
           s.paymentMethod,
           s.createdAt,
           s.deviceId,
+          s.cashierId ?? null,
+          s.cashierName ?? null,
         ],
       );
       return { status: r.rowCount ? "applied" : "skipped" };

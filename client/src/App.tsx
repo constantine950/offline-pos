@@ -8,6 +8,8 @@ import { LoginScreen } from "./features/auth/LoginScreen";
 import { useAuth } from "./features/auth/authStore";
 import { SyncBadge } from "./components/SyncBadge";
 import { OfflineBanner } from "./components/OfflineBanner";
+import { InstallButton } from "./components/InstallButton";
+import { UpdateBanner } from "./components/UpdateBanner";
 import { useSyncStatus } from "./sync/useSyncStatus";
 
 type Tab = "checkout" | "sales" | "products" | "alerts";
@@ -47,7 +49,8 @@ export default function App() {
     <div className="min-h-screen bg-neutral-100 p-4">
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-bold">Offline POS</h1>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <InstallButton />
           <SyncBadge />
           <span className="text-sm text-neutral-600">{user.name}</span>
           <button onClick={handleLogout} className="text-sm underline">
@@ -56,6 +59,7 @@ export default function App() {
         </div>
       </header>
 
+      <UpdateBanner />
       <OfflineBanner />
 
       <nav className="mb-4 flex flex-wrap gap-2">

@@ -23,7 +23,7 @@ export default defineConfig({
         name: "Offline POS",
         short_name: "POS",
         description: "Point of sale that works without internet",
-        start_url: "/",
+        start_url: "/app",
         scope: "/",
         display: "standalone",
         orientation: "any",

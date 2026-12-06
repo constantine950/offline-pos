@@ -27,12 +27,8 @@ export async function verifyPassword(
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
-// Checked against when the username doesn't exist, so "no such user" and
-// "wrong password" take the same time and look the same.
 export const DUMMY_HASH = await hashPassword("not-a-real-password");
 
-// 30 days: a till shouldn't ask for a password mid-shift. Revoke access by
-// deactivating the user (checked on every request), not by waiting for expiry.
 export function signToken(user: { id: string; role: string }): string {
   return jwt.sign({ role: user.role }, env.jwtSecret, {
     subject: user.id,

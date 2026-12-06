@@ -27,25 +27,19 @@ interface AuthState {
 
 const saved = load();
 
-// Logging out only forgets who you are. Local data (including unsynced
-// sales) stays in IndexedDB and syncs after the next login.
 export const useAuth = create<AuthState>((set) => ({
   token: saved?.token ?? null,
   user: saved?.user ?? null,
   setSession: (token, user) => {
     try {
       localStorage.setItem(KEY, JSON.stringify({ token, user }));
-    } catch {
-      /* private mode etc: session just won't survive a reload */
-    }
+    } catch {}
     set({ token, user });
   },
   logout: () => {
     try {
       localStorage.removeItem(KEY);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     set({ token: null, user: null });
   },
 }));

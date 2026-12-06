@@ -9,13 +9,11 @@ import {
 
 export const syncRoutes = Router();
 
-// Client sends its outbox, server replies with a result per item.
 syncRoutes.post("/sync", async (req, res, next) => {
   try {
     const body = syncBatchSchema.parse(req.body);
     const isOwner = req.user!.role === "owner";
 
-    // Cashiers can ring up sales (the sale and its stock deduction). Nothing else.
     const allowed = body.items.filter(
       (i) =>
         isOwner ||
@@ -25,7 +23,6 @@ syncRoutes.post("/sync", async (req, res, next) => {
     );
     const applied = await applyBatch(allowed);
 
-    // Report back in the original order, including the ones we refused.
     const byId = new Map<string, ItemResult>(applied.map((r) => [r.id, r]));
     const results: ItemResult[] = body.items.map(
       (i) =>
@@ -49,8 +46,6 @@ const pullQuery = z.object({
   limit: z.coerce.number().int().min(1).max(1000).default(500),
 });
 
-// Everything that changed since the cursors the device sends.
-// (bigints are cast to double so they arrive as numbers, not strings)
 syncRoutes.get("/pull", async (req, res, next) => {
   try {
     const q = pullQuery.parse(req.query);
@@ -103,7 +98,6 @@ syncRoutes.get("/pull", async (req, res, next) => {
   }
 });
 
-// What the owner sees: products that went below zero and still need a recount.
 syncRoutes.get("/discrepancies", async (_req, res, next) => {
   try {
     const { rows } = await pool.query(

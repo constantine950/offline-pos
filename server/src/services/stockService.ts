@@ -1,7 +1,5 @@
 import type { PoolClient } from "pg";
 
-// After applying movements, check affected products. Negative = flag for the owner.
-// Back to zero or above = auto-resolve the flag.
 export async function flagNegativeStock(
   client: PoolClient,
   productIds: string[],

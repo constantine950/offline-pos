@@ -30,8 +30,6 @@ interface Sale {
   total: number;
   synced: boolean;
 }
-
-// A pretend till. Nothing here is saved or sent anywhere.
 export function Demo() {
   const [online, setOnline] = useState(true);
   const [stock, setStock] = useState<Record<string, number>>(startingStock);
@@ -39,7 +37,6 @@ export function Demo() {
   const [sales, setSales] = useState<Sale[]>([]);
 
   const waiting = sales.filter((s) => !s.synced).length;
-  // Sales are waiting AND the network is on: they're being sent right now.
   const syncing = online && waiting > 0;
 
   useEffect(() => {
@@ -68,7 +65,6 @@ export function Demo() {
   function completeSale() {
     if (lines.length === 0) return;
     const no = `DEMO-${String(sales.length + 1).padStart(4, "0")}`;
-    // Online: it goes straight through. Offline: it's saved here and waits.
     setSales((prev) => [{ no, total, synced: online }, ...prev]);
     setStock((s) => {
       const next = { ...s };

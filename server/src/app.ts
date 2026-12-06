@@ -15,7 +15,7 @@ app.get("/health", (_req, res) => {
   res.json({ ok: true });
 });
 
-app.use("/api/auth", authRoutes); // public: login
-app.use("/api", requireAuth, syncRoutes); // everything else needs a valid token
+app.use("/api/auth", authRoutes);
+app.use("/api", requireAuth, syncRoutes);
 
 app.use(errorHandler);

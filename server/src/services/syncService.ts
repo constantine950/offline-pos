@@ -46,7 +46,6 @@ export const salePayload = z.object({
   paymentMethod: z.enum(["cash", "transfer", "pos"]),
   createdAt: timestamp,
   deviceId: uuid,
-  // Optional: sales made before this feature don't have them.
   cashierId: uuid.optional(),
   cashierName: z.string().max(100).optional(),
 });
@@ -82,7 +81,6 @@ async function applyItem(
   switch (item.entity) {
     case "product": {
       const p = productPayload.parse(item.payload);
-      // Last write wins, but only if the incoming edit is newer.
       const r = await client.query(
         `INSERT INTO products (id, name, sku, price_kobo, active, updated_at, device_id)
          VALUES ($1,$2,$3,$4,$5,$6,$7)
@@ -166,7 +164,6 @@ export async function applyBatch(items: OutboxItemIn[]): Promise<ItemResult[]> {
         results.push({ id: item.id, status: out.status });
         if (out.productId) touchedProducts.add(out.productId);
       } catch (e) {
-        // One bad item must not block the rest of the batch.
         await client.query("ROLLBACK TO SAVEPOINT item");
         results.push({
           id: item.id,

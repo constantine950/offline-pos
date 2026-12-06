@@ -2,7 +2,6 @@ import { db } from "../db/dexie";
 import { newId } from "../lib/id";
 import type { OutboxItem } from "../types";
 
-// Must be called inside a Dexie transaction that includes db.outbox.
 export async function enqueue(
   entity: OutboxItem["entity"],
   op: OutboxItem["op"],
@@ -20,8 +19,6 @@ export async function enqueue(
 
 const payloadId = (p: unknown) => (p as { id?: string })?.id;
 
-// One-time: queue everything that existed before the sync engine did
-// (the demo seed data). Skips anything already in the outbox.
 export async function backfillOnce() {
   if (await db.meta.get("outboxBackfilled")) return;
 
@@ -46,7 +43,6 @@ export async function backfillOnce() {
   );
 }
 
-// Give up-to-5-times-failed items another go.
 export async function resetFailed(maxAttempts: number) {
   await db.outbox
     .filter((i) => i.attempts >= maxAttempts)

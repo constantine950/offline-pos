@@ -23,7 +23,7 @@ export interface StockMovement {
 
 export interface SaleItem {
   productId: string;
-  name: string; // snapshot, so old receipts don't change if product is renamed
+  name: string;
   unitPriceKobo: number;
   qty: number;
 }
@@ -36,14 +36,13 @@ export interface Sale {
   paymentMethod: PaymentMethod;
   createdAt: number;
   deviceId: string;
-  // Who rang it up. Missing on sales made before this existed.
   cashierId?: string;
   cashierName?: string;
 }
 
 export interface OutboxItem {
-  seq?: number; // auto-increment, gives us ordering
-  id: string; // idempotency key (server dedupes on this)
+  seq?: number;
+  id: string;
   entity: "sale" | "stockMovement" | "product";
   op: "create" | "update" | "delete";
   payload: unknown;

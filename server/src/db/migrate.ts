@@ -9,7 +9,6 @@ export async function migrate() {
   await pool.query(sql);
 }
 
-// Run directly: pnpm db:migrate
 if (process.argv[1] && process.argv[1].endsWith("migrate.ts")) {
   migrate()
     .then(() => console.log("Migration done"))

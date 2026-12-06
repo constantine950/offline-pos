@@ -8,7 +8,6 @@ CREATE TABLE IF NOT EXISTS products (
   device_id    uuid    NOT NULL
 );
 
--- Server-side change counter for products, so devices can ask "what's new?"
 CREATE SEQUENCE IF NOT EXISTS products_seq;
 ALTER TABLE products
   ADD COLUMN IF NOT EXISTS server_seq bigint NOT NULL DEFAULT nextval('products_seq');
@@ -26,7 +25,6 @@ CREATE TRIGGER products_bump_seq
   BEFORE INSERT OR UPDATE ON products
   FOR EACH ROW EXECUTE FUNCTION bump_product_seq();
 
--- Append-only ledger. Stock = SUM(delta). received_seq is the server's own ordering.
 CREATE TABLE IF NOT EXISTS stock_movements (
   id            uuid PRIMARY KEY,
   product_id    uuid    NOT NULL REFERENCES products(id),
@@ -50,7 +48,7 @@ CREATE TABLE IF NOT EXISTS sales (
   device_id       uuid    NOT NULL
 );
 
--- "Indomie is at -2, go count the shelf"
+
 CREATE TABLE IF NOT EXISTS discrepancies (
   id           bigserial PRIMARY KEY,
   product_id   uuid    NOT NULL REFERENCES products(id),
@@ -59,7 +57,7 @@ CREATE TABLE IF NOT EXISTS discrepancies (
   resolved     boolean NOT NULL DEFAULT false
 );
 
--- Server-side change counter for sales, so devices can ask "what's new?"
+
 CREATE SEQUENCE IF NOT EXISTS sales_seq;
 ALTER TABLE sales
   ADD COLUMN IF NOT EXISTS server_seq bigint NOT NULL DEFAULT nextval('sales_seq');

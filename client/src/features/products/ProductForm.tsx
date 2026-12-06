@@ -4,7 +4,7 @@ import { toKobo } from "../../lib/money";
 import type { Product } from "../../types";
 
 interface Props {
-  product?: Product; // present = edit mode
+  product?: Product;
   onDone: () => void;
 }
 

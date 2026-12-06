@@ -10,8 +10,6 @@ export async function completeSale(
 ): Promise<Sale> {
   if (lines.length === 0) throw new Error("Cart is empty");
 
-  // Who is logged in right now. Saved on the sale itself, so it's still
-  // correct if this sale syncs later while someone else is logged in.
   const cashier = useAuth.getState().user;
 
   return db.transaction(

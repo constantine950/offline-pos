@@ -5,7 +5,6 @@ import { METHOD_LABEL, startOfToday, summarize } from "./reportService";
 import type { PaymentMethod } from "../../types";
 
 export function DailyReport() {
-  // The date string in deps makes this refresh itself after midnight.
   const sales = useLiveQuery(
     () => db.sales.where("createdAt").aboveOrEqual(startOfToday()).toArray(),
     [new Date().toDateString()],

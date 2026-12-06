@@ -27,7 +27,6 @@ async function request<T>(
   });
 
   if (!res.ok) {
-    // Token expired, or this account was disabled: back to the login screen.
     if (res.status === 401 && token) useAuth.getState().logout();
     const data = await res.json().catch(() => null);
     throw new ApiError(

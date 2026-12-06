@@ -27,7 +27,6 @@ export const requireAuth: RequestHandler = async (req, res, next) => {
       return;
     }
 
-    // Look the user up every time so deactivating someone takes effect immediately.
     const { rows } = await pool.query(
       "SELECT id, name, username, role FROM users WHERE id = $1 AND active = true",
       [claims.sub],

@@ -10,8 +10,6 @@ const loginBody = z.object({
   password: z.string().min(1).max(200),
 });
 
-// Simple brute-force guard: 5 wrong passwords per username+IP per 15 minutes.
-// In memory, so it resets when the server restarts. Fine for now.
 const MAX_FAILS = 5;
 const WINDOW_MS = 15 * 60 * 1000;
 const fails = new Map<string, { count: number; resetAt: number }>();

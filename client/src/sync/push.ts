@@ -5,7 +5,6 @@ import { getDeviceId } from "../lib/id";
 export const MAX_ATTEMPTS = 5;
 const BATCH_SIZE = 100;
 
-// Products must reach the server before the stock movements that point at them.
 const RANK = { product: 0, stockMovement: 1, sale: 2 } as const;
 
 interface ItemResult {
@@ -40,9 +39,6 @@ export async function pushOutbox(): Promise<number> {
       });
       results = res.results;
     } catch (e) {
-      // A 4xx means the batch itself is malformed: count it so we don't retry forever.
-      // Network errors, 5xx and auth problems (401/403) aren't the items' fault,
-      // so leave them untouched. They go through once the person logs in again.
       if (
         e instanceof ApiError &&
         e.status >= 400 &&
@@ -73,7 +69,6 @@ export async function pushOutbox(): Promise<number> {
             lastError: r.error,
           });
         } else {
-          // applied or skipped (server already had it): either way it's done
           await db.outbox.delete(item.seq!);
           sent++;
         }

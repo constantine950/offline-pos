@@ -11,10 +11,8 @@ export const useInstall = create<{ canInstall: boolean }>(() => ({
   canInstall: false,
 }));
 
-// Registered at module load (see main.tsx) because the browser can fire this
-// event before React has finished mounting.
 window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault(); // we show our own button instead of the browser's banner
+  e.preventDefault();
   deferred = e as BeforeInstallPromptEvent;
   useInstall.setState({ canInstall: true });
 });

@@ -3,7 +3,7 @@ import { getJson } from "../lib/api";
 import type { Product, Sale, StockMovement } from "../types";
 
 const LIMIT = 500;
-const OVERLAP = 25; // re-read a few rows each time; applying twice is harmless
+const OVERLAP = 25;
 const MAX_PAGES = 50;
 
 type PulledProduct = Omit<Product, "sku"> & {
@@ -24,8 +24,6 @@ async function getCursor(key: string): Promise<number> {
   return ((await db.meta.get(key))?.value as number | undefined) ?? 0;
 }
 
-// NOTE: nothing here goes into the outbox. Pulled data came FROM the server,
-// so pushing it back would loop forever.
 export async function pullChanges(): Promise<number> {
   let changed = 0;
 
@@ -48,7 +46,6 @@ export async function pullChanges(): Promise<number> {
       "rw",
       [db.products, db.stockMovements, db.sales, db.meta],
       async () => {
-        // Products: newer edit wins. A pending local edit that's newer stays put.
         for (const p of data.products) {
           const local = await db.products.get(p.id);
           if (!local || p.updatedAt > local.updatedAt) {
@@ -65,7 +62,6 @@ export async function pullChanges(): Promise<number> {
           }
         }
 
-        // Movements: only add the ones we don't have yet.
         const existingMovements = await db.stockMovements.bulkGet(
           data.movements.map((m) => m.id),
         );
@@ -87,7 +83,6 @@ export async function pullChanges(): Promise<number> {
           changed += freshMovements.length;
         }
 
-        // Sales never change once made, so just add the ones we don't have.
         const existingSales = await db.sales.bulkGet(
           data.sales.map((s) => s.id),
         );

@@ -22,7 +22,6 @@ export async function getStockMap(): Promise<Map<string, number>> {
   return map;
 }
 
-// delta > 0 adds stock, delta < 0 removes it (damaged, lost, miscount).
 export async function adjustStock(
   productId: string,
   delta: number,
@@ -59,8 +58,6 @@ export async function adjustStock(
   );
 }
 
-// "I counted the shelf and there are N." Records the difference as an
-// adjustment, so the ledger stays append-only and auditable.
 export async function recountStock(
   productId: string,
   counted: number,
@@ -78,7 +75,7 @@ export async function recountStock(
 
       const current = await getStock(productId);
       const delta = counted - current;
-      if (delta === 0) return null; // already matches
+      if (delta === 0) return null;
 
       const movement: StockMovement = {
         id: newId(),
